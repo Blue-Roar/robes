@@ -1,7 +1,7 @@
 <?php
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 
-if (!defined('ROBES_ASSET_VER')) define('ROBES_ASSET_VER', '2.3.38');
+if (!defined('ROBES_ASSET_VER')) define('ROBES_ASSET_VER', '1.4.1');
 
 function themeConfig($form) {
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Text('blogName', null, '', _t('博客名称'), _t('显示在顶栏左侧')));
