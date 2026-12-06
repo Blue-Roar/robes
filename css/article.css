@@ -171,21 +171,28 @@
   overflow: hidden;
   border: 1px solid var(--glass-border);
 }
+/* 代码块顶部三个信号灯圆点
+   注意：色标之间必须留过渡带（5px -> 5.8px），同位置双色标是硬切边，会出锯齿；
+   同时画布要留足余量，避免圆被 background-size 裁切。 */
 .article-content pre::before {
   content: ''; display: block;
   height: 38px;
-  background: rgba(0,0,0,0.03);
+  background-color: rgba(0,0,0,0.03);
   border-bottom: 1px solid var(--glass-border);
-  background-image: radial-gradient(circle, #ef4444 5px, transparent 5px),
-                    radial-gradient(circle, #eab308 5px, transparent 5px),
-                    radial-gradient(circle, #22c55e 5px, transparent 5px);
-  background-size: 12px 12px;
+  background-image: radial-gradient(circle at center, #ef4444 4.6px, rgba(239,68,68,0) 5.6px),
+                    radial-gradient(circle at center, #eab308 4.6px, rgba(234,179,8,0) 5.6px),
+                    radial-gradient(circle at center, #22c55e 4.6px, rgba(34,197,94,0) 5.6px);
+  background-size: 13px 13px;
   background-position: 16px center, 32px center, 48px center;
   background-repeat: no-repeat;
 }
 html.dark .article-content pre::before {
   background-color: rgba(255,255,255,0.04);
   border-bottom-color: rgba(255,255,255,0.06);
+  /* 深色模式下 background-color 会盖掉圆的观感，必须把圆点重绘一遍 */
+  background-image: radial-gradient(circle at center, #ef4444 4.6px, rgba(239,68,68,0) 5.6px),
+                    radial-gradient(circle at center, #eab308 4.6px, rgba(234,179,8,0) 5.6px),
+                    radial-gradient(circle at center, #22c55e 4.6px, rgba(34,197,94,0) 5.6px);
 }
 .article-content pre code {
   display: block; padding: 18px 22px;
