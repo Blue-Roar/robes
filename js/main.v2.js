@@ -2264,12 +2264,85 @@ function _serverCheckChunk(pending, apiUrl) {
   });
 }
 
+// ── Mermaid 按需加载 + 渲染（PJAX 兼容） ──
+var _mermaidLoading = null;   // Promise，防止重复加载
+var _mermaidReady = false;
+
+function _loadMermaid() {
+    if (_mermaidReady || (typeof mermaid !== 'undefined' && window.mermaid)) {
+        _mermaidReady = true;
+        return Promise.resolve();
+    }
+    if (_mermaidLoading) return _mermaidLoading;
+
+    _mermaidLoading = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'https://s4.zstatic.net/ajax/libs/mermaid/10.9.1/mermaid.min.js';
+        s.onload = function () {
+            if (window.mermaid) {
+                mermaid.initialize({
+                    startOnLoad: false,
+                    theme: (typeof ROBES !== 'undefined' && ROBES.mermaidTheme) ? ROBES.mermaidTheme : 'default'
+                });
+                _mermaidReady = true;
+                resolve();
+            } else {
+                reject(new Error('mermaid not found'));
+            }
+        };
+        s.onerror = reject;
+        document.head.appendChild(s);
+    });
+    return _mermaidLoading;
+}
+
+function renderMermaid() {
+    // 页面上没有 Mermaid 相关内容，直接跳过，不加载脚本
+    var hasMermaid = document.querySelector('.mermaid, .article-content pre code.language-mermaid, .article-content pre code.mermaid');
+    if (!hasMermaid) return;
+
+    _loadMermaid().then(function () {
+        // 转换 pre code -> div.mermaid
+        document.querySelectorAll('.article-content pre code.language-mermaid, .article-content pre code.mermaid').forEach(function (code) {
+            var pre = code.parentElement;
+            if (pre && pre.tagName === 'PRE' && pre.dataset.mermaidDone !== '1') {
+                pre.dataset.mermaidDone = '1';
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = code.textContent.trim();
+                pre.replaceWith(div);
+            }
+        });
+
+        // 只渲染还没有 SVG 的 .mermaid
+        var pending = Array.from(document.querySelectorAll('.mermaid')).filter(function (el) {
+            return !el.querySelector('svg');
+        });
+        if (!pending.length) return;
+
+        try {
+            mermaid.run({ nodes: pending });
+        } catch (e) {
+            if (typeof mermaid.init === 'function') mermaid.init(undefined, pending);
+        }
+    }).catch(function () {
+        // 加载失败，静默处理
+    });
+}
+
 function initCodeHighlight() {
-    var pres = document.querySelectorAll('.article-content pre code:not(.hljs)');
+    // 过滤掉 Mermaid 代码块：类名排除 + 文本内容兜底
+    var pres = Array.prototype.filter.call(
+        document.querySelectorAll('.article-content pre code:not(.hljs)'),
+        function(code) {
+            if (code.classList.contains('language-mermaid') || code.classList.contains('mermaid')) return false;
+            return !/^\s*(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|erDiagram|journey|gantt|pie|mindmap|timeline)\b/.test(code.textContent);
+        }
+    );
     if (!pres.length) return;
     if (typeof hljs === 'undefined') {
         var script = document.createElement('script');
-        script.src = 'https://cdn.bootcdn.net/ajax/libs/highlight.js/11.9.0/highlight.min.js';
+        script.src = 'https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js';
         script.onload = function() {
             pres.forEach(function(block) { hljs.highlightElement(block); });
         };
@@ -2554,8 +2627,18 @@ function initPostMusic() {
     }
 }
 
+// ── 外部链接补 target（配合 MarkdownParse 的 rel 标记） ──
+function initLinkTarget() {
+    var content = document.querySelector('.article-content');
+    if (!content) return;
+    content.querySelectorAll('a[rel~="noopener"]').forEach(function(a) {
+        if (a.target === '_blank') return;
+        a.setAttribute('target', '_blank');
+    });
+}
+
 function rebindAll() {
-    initTheme(); initSectionToggle(); initHitokoto(); initHero(); bindLike(); bindIndexLike(); bindSidebarAutoClose(); bindSortTabs(); bindCommentForm(); bindCommentExtras(); bindArchiveTabs(); bindLightbox(); initCodeCopy(); initCodeHighlight(); initTableWrap(); initSearchHighlight(); initLinkCheck(); initWaterfall(); initTOC(); initLazyLoad(); initImgLoading(); bindLinksTabs(); syncEditBtn(); initScrollAutoHide(); bindSiteInfo(); initPostMusic();
+    initTheme(); initSectionToggle(); initHitokoto(); initHero(); bindLike(); bindIndexLike(); bindSidebarAutoClose(); bindSortTabs(); bindCommentForm(); bindCommentExtras(); bindArchiveTabs(); bindLightbox(); initCodeCopy(); initCodeHighlight(); initTableWrap(); initSearchHighlight(); initLinkCheck(); initWaterfall(); initTOC(); initLazyLoad(); initImgLoading(); bindLinksTabs(); syncEditBtn(); initScrollAutoHide(); bindSiteInfo(); initPostMusic(); initLinkTarget(); renderMermaid();
     var tagsEl = document.getElementById('articleTags');
     if (tagsEl && !tagsEl.querySelector('a')) tagsEl.style.display = 'none';
     var se = document.getElementById('feed');

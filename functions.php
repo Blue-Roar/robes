@@ -6,6 +6,7 @@ if (!defined('ROBES_ASSET_VER')) define('ROBES_ASSET_VER', '2.3.38');
 function themeConfig($form) {
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Text('blogName', null, '', _t('博客名称'), _t('显示在顶栏左侧')));
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Text('logoImage', null, '', _t('Logo图片'), _t('填写图片URL，留空显示首字')));
+    $form->addInput(new \Typecho\Widget\Helper\Form\Element\Select('logoOnly', array('0' => '显示标题', '1' => '只显示Logo'), '0', _t('侧栏/顶栏标题'), _t('只显示Logo时隐藏站点标题文字')));
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Text('footerText', null, '', _t('底部版权')));
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Text('icpText', null, '', _t('备案信息'), _t('如：粤ICP备12345678号')));
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Text('accentColor', null, '#94c8d8', _t('强调色'), _t('如 #94c8d8')));
@@ -35,7 +36,6 @@ function themeConfig($form) {
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Select('showSidebarTags', array('1' => '显示', '0' => '隐藏'), '1', _t('侧边栏标签'), _t('是否在侧边栏显示标签云')));
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Select('borderRadius', array('small' => '小 (8px)', 'medium' => '中 (14px)', 'large' => '大 (20px)'), 'medium', _t('圆角大小')));
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Select('topbarHeight', array('compact' => '紧凑 (70px)', 'standard' => '标准 (90px)', 'loose' => '宽松 (110px)'), 'standard', _t('顶栏高度')));
-    $form->addInput(new \Typecho\Widget\Helper\Form\Element\Select('enableFont', array('1' => '开启', '0' => '关闭'), '1', _t('自定义字体'), _t('开启后使用主题内置 ZQL 字体，关闭回退系统字体')));
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Text('postAvatar', null, '', _t('文章页头像'), _t('文章详情页显示的头像URL，留空使用Logo')));
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Select('enablePostNav', array('1' => '显示', '0' => '隐藏'), '1', _t('上下篇导航'), _t('文章底部的上一篇/下一篇')));
 
@@ -59,6 +59,8 @@ function themeConfig($form) {
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Select('enableLinkCheck', array('1' => '开启', '0' => '关闭'), '1', _t('友链检测'), _t('是否检测友情链接的在线状态')));
 
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Textarea('bgSvgLight', null, '', _t('背景SVG'), _t('粘贴SVG代码或CSS渐变，留空使用默认云朵背景')));
+    $form->addInput(new \Typecho\Widget\Helper\Form\Element\Text('bgImage', null, '', _t('背景图片'), _t('填写背景图片URL，填写后会覆盖SVG背景')));
+    $form->addInput(new \Typecho\Widget\Helper\Form\Element\Text('bgImageDark', null, '', _t('暗色背景图片'), _t('暗色模式下的背景图片URL，留空使用浅色背景图片')));
 
     /* 评论邮箱通知 comment-mail 模块配置 */
     $form->addInput(new \Typecho\Widget\Helper\Form\Element\Select('cmEnable', array('1' => '开启', '0' => '关闭'), '0', _t('评论邮件通知'), _t('需在 config.inc.php 引入主题 comment-mail/bootstrap.php 后开启')));
@@ -188,10 +190,6 @@ function themeCSSVars() {
 
     echo "<style>:root{--accent:{$accent};--accent-hover:{$accentHover};--accent-soft:" . hexToRGBA($accent, 0.1) . ";--accent-glow:" . hexToRGBA($accent, 0.25) . ";--bg:{$bg};--glass-blur:{$blur};--glass-bg:{$glassBg};--glass-bg-strong:{$glassBgStrong};--glass-bg-solid:{$glassBgSolid};--sidebar-w:{$sidebarW}px;--radius:{$radius}px;--radius-sm:" . max(6, $radius - 4) . "px;--radius-xs:" . max(4, $radius - 8) . "px;--topbar-h:{$topbarH}px}\n";
 
-    if (themeOption('enableFont', '1') === '0') {
-        echo "body{font-family:-apple-system,BlinkMacSystemFont,\"SF Pro Display\",\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",\"Helvetica Neue\",Arial,sans-serif}\n";
-    }
-
     $orbColor = trim(themeOption('orbColor', ''));
     $orbSize = intval(themeOption('orbSize', 0));
     if ($orbColor || $orbSize) {
@@ -204,8 +202,16 @@ function themeCSSVars() {
         }
     }
 
+    /* 自定义图片背景：优先于 SVG 背景 */
     $bgSvgLight = trim(themeOption('bgSvgLight', ''));
-    if ($bgSvgLight) {
+    $bgImage = trim(themeOption('bgImage', ''));
+    $bgImageDark = trim(themeOption('bgImageDark', ''));
+    if ($bgImage) {
+        echo "html body,html.dark body{background-image:url('" . htmlspecialchars($bgImage, ENT_QUOTES, 'UTF-8') . "');background-position:50%;background-repeat:no-repeat;background-size:cover;}\n";
+        if ($bgImageDark) {
+            echo "html.dark body{background-image:url('" . htmlspecialchars($bgImageDark, ENT_QUOTES, 'UTF-8') . "')!important}\n";
+        }
+    } elseif ($bgSvgLight) {
         if (stripos($bgSvgLight, 'gradient') !== false || stripos($bgSvgLight, 'repeating') !== false) {
             echo "html,body{background-image:{$bgSvgLight}!important}\n";
         } else {

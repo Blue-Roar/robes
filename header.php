@@ -23,8 +23,8 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 <link rel="preconnect" href="https://weavatar.com" crossorigin>
 <link rel="dns-prefetch" href="//weavatar.com">
 <link rel="dns-prefetch" href="//cravatar.cn">
-<link rel="dns-prefetch" href="//cdn.bootcdn.net">
-<link rel="preconnect" href="https://cdn.bootcdn.net" crossorigin>
+<link rel="dns-prefetch" href="//s4.zstatic.net">
+<link rel="preconnect" href="https://s4.zstatic.net" crossorigin>
 <?php
 $v = ROBES_ASSET_VER; 
 $tv = $this->options->themeUrl; 
@@ -33,7 +33,7 @@ $tv = $this->options->themeUrl;
 <link rel="preload" href="<?php echo $tv . '/js/main.v2.js?v=' . $v; ?>" as="script">
 <link rel="stylesheet" href="<?php echo $tv . '/css/fa.css?v=' . $v; ?>" media="print" onload="this.media='all'">
 <?php if ($this->is('post') || $this->is('page')): ?>
-<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="print" onload="this.media='all'">
 <?php endif; ?>
 <link rel="stylesheet" href="<?php echo $tv . '/css/base.css?v=' . $v; ?>">
 <link rel="stylesheet" href="<?php echo $tv . '/css/home.css?v=' . $v; ?>">
@@ -60,7 +60,9 @@ $tv = $this->options->themeUrl;
         <?php else: ?>
           <div class="brand-icon"><?php echo mb_substr($this->options->title, 0, 1); ?></div>
         <?php endif; ?>
+        <?php if (!themeOption('logoOnly', '0')): ?>
         <span class="brand-name"><?php echo themeOption('blogName', $this->options->title); ?></span>
+        <?php endif; ?>
       </div>
       <button class="topbar-btn info-btn" id="siteInfoBtn" title="站点信息"><i class="fa-solid fa-circle-info"></i></button>
       <div class="topbar-center">
@@ -74,7 +76,9 @@ $tv = $this->options->themeUrl;
         <?php else: ?>
           <div class="m-brand-icon"><?php echo mb_substr($this->options->title, 0, 1); ?></div>
         <?php endif; ?>
+        <?php if (!themeOption('logoOnly', '0')): ?>
         <span class="m-brand-name"><?php echo themeOption('blogName', $this->options->title); ?></span>
+        <?php endif; ?>
       </div>
       <div class="site-info-pop" id="siteInfoPop">
         <span><?php echo themeOption('footerText', '© 2026 ' . $this->options->title); ?></span>

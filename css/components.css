@@ -123,6 +123,8 @@ html.dark .link-card:hover {
   display: flex; align-items: center; justify-content: center;
   color: #fff; font-size: 18px; font-weight: 700;
 }
+/* 导航页自定义图标尺寸（替代 FontAwesome 的 fa-xl） */
+.nav-icon-xl { font-size: 1.5em; line-height: 1; }
 
 .link-info {
   flex: 1; min-width: 0;
