@@ -1,7 +1,4 @@
 <?php
-/**
- *文章详情模板
- */
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 $this->need('header.php');
 incrementPostViews($this->cid);
@@ -19,18 +16,43 @@ $isUpdated = ($lastModified > $this->created);
         <div class="content-inner">
             <div class="content-scroll" id="feed">
                 <article class="article">
-                    <?php if (themeOption('enableTOC', '1') === '1'): ?>
-                    <div class="article-title-row">
+                    <?php
+                    $useTOC = themeOption('enableTOC', '1') === '1';
+                    /* 顶部图片与首页同源：指定文章的图片池（每次随机取一张） → 图片位图片 → 本文首图 */
+                    $articleCover = '';
+                    $heroPool = getHeroImagePool(themeOption('heroPoolPostId', ''));
+                    if (!empty($heroPool)) {
+                        $heroPool = array_values(array_unique($heroPool));
+                        shuffle($heroPool);
+                        $articleCover = $heroPool[0];
+                    }
+                    if ($articleCover === '') {
+                        $articleCover = heroThumb(trim(themeOption('heroImage', '')));
+                    }
+                    if ($articleCover === '') {
+                        $ownImages = getPostImages((string) $this->text, 1);
+                        if (!empty($ownImages)) {
+                            $articleCover = heroThumb($ownImages[0]);
+                        }
+                    }
+                    ?>
+                    <div class="article-hero">
+                        <?php if ($articleCover !== ''): ?>
+                        <img class="article-hero-bg" src="<?php echo htmlspecialchars($articleCover); ?>" alt="" loading="eager" decoding="async">
+                        <?php endif; ?>
+                        <div class="article-hero-scrim"></div>
+                        <div class="article-hero-content">
+                        <?php if ($useTOC): ?>
+                        <div class="article-title-row">
+                            <h1 class="article-title"><?php $this->title(); ?></h1>
+                            <button class="toc-inline-btn" id="tocInlineBtn" title="展开目录" style="display:none;">
+                                <i class="fa-solid fa-list"></i>
+                            </button>
+                        </div>
+                        <?php else: ?>
                         <h1 class="article-title"><?php $this->title(); ?></h1>
-                        <button class="toc-inline-btn" id="tocInlineBtn" title="展开目录" style="display:none;">
-                            <i class="fa-solid fa-list"></i>
-                        </button>
-                    </div>
-                    <div class="toc-wrap" id="articleTOC"></div>
-                    <?php else: ?>
-                    <h1 class="article-title"><?php $this->title(); ?></h1>
-                    <?php endif; ?>
-                    <div class="article-meta">
+                        <?php endif; ?>
+                        <div class="article-meta">
                         <span class="article-meta-item">
                             <i class="fa-regular fa-calendar"></i>
                             <?php $this->date('Y年m月d日'); ?>
@@ -57,7 +79,12 @@ $isUpdated = ($lastModified > $this->created);
                             <i class="fa-regular fa-file-word"></i>
                             <?php echo $wordCount; ?> 字
                         </span>
+                        </div>
+                        </div>
                     </div>
+                    <?php if ($useTOC): ?>
+                    <div class="toc-wrap" id="articleTOC"></div>
+                    <?php endif; ?>
 
                     
                     <?php $postAvatarImg = themeOption('postAvatar', ''); if ($postAvatarImg): ?>
@@ -93,7 +120,6 @@ $isUpdated = ($lastModified > $this->created);
                     </div>
 
                     <?php if (themeOption('enablePostNav', '1') === '1'): ?>
-                    <?php /* 上一篇 / 下一篇 */ ?>
                     <div class="post-nav">
                         <?php $prev = getAdjacentPost($this->cid, 'prev'); if ($prev): ?>
                         <a class="post-nav-item post-nav-prev" href="<?php echo \Typecho\Router::url('post', array('cid' => $prev['cid'], 'slug' => $prev['slug']), $this->options->index); ?>">
@@ -118,7 +144,7 @@ $isUpdated = ($lastModified > $this->created);
                         </div>
                         <?php endif; ?>
                     </div>
-                    <?php endif; // enablePostNav ?>
+                    <?php endif; ?>
 
 
                 </article>

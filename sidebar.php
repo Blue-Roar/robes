@@ -1,7 +1,4 @@
 <?php
-/**
- *侧边栏模板
- */
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 ?>
 <aside class="sidebar">
@@ -18,27 +15,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
         <?php while ($pages->next()): ?>
             <?php
             $pageTitle = $pages->title;
-            $icon = 'fa-file-lines';
-            $iconMap = array(
-                '关于' => 'fa-user', 'about' => 'fa-user',
-                '友链' => 'fa-link', '友情链接' => 'fa-link', 'link' => 'fa-link', 'links' => 'fa-link',
-                '导航' => 'fa-location-arrow', 'navigation' => 'fa-location-arrow',
-                '留言' => 'fa-envelope', '留言板' => 'fa-envelope', 'guestbook' => 'fa-envelope',
-                '相册' => 'fa-images', 'photo' => 'fa-images', 'gallery' => 'fa-images',
-                '归档' => 'fa-box-archive', 'archive' => 'fa-box-archive',
-                '朋友圈' => 'fa-rss', '动态' => 'fa-rss',
-                '标签' => 'fa-tags', 'tag' => 'fa-tags', 'tags' => 'fa-tags',
-                '项目' => 'fa-code', 'portfolio' => 'fa-code',
-                '日志' => 'fa-book-open', 'log' => 'fa-book-open',
-                '音乐' => 'fa-music', 'music' => 'fa-music',
-                '说说' => 'fa-comment-dots', 'shuoshuo' => 'fa-comment-dots',
-                '书签' => 'fa-bookmark', 'bookmark' => 'fa-bookmark',
-                '追剧' => 'fa-film', 'movie' => 'fa-film',
-                '建站' => 'fa-hammer', '工具' => 'fa-wrench',
-            );
-            foreach ($iconMap as $key => $ic) {
-                if (mb_stripos($pageTitle, $key) !== false) { $icon = $ic; break; }
-            }
+            $icon = pageNavIcon($pageTitle);
             ?>
             <a class="nav-item<?php if($this->is('page', $pages->slug)) echo ' active'; ?>" href="<?php $pages->permalink(); ?>">
                 <i class="fa-solid <?php echo $icon; ?>"></i><?php echo $pageTitle; ?>
@@ -91,12 +68,12 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
     <?php endif; ?>
 
     <div class="sidebar-footer">
-        <span><?php echo str_replace('{year}', date('Y'), themeOption('footerText', '&copy; {year} ' . $this->options->title)); ?></span>
+        <span><?php echo themeOption('footerText', '© 2026 ' . $this->options->title); ?></span>
         <?php $icp = themeOption('icpText', ''); if ($icp): ?>
         <div class="dot"></div>
         <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer"><?php echo htmlspecialchars($icp); ?></a>
         <?php endif; ?>
         <div class="dot"></div>
-        <span>Theme <a href="https://github.com/Blue-Roar/robes" target="_blank" rel="noopener noreferrer">Robes</a></span>
+        <span>Theme <a href="https://robes.xin/" target="_blank" rel="noopener noreferrer">Robes</a></span>
     </div>
 </aside>

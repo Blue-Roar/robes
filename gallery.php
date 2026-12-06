@@ -25,13 +25,9 @@ $albums = array();
 foreach ($rows as $row) {
     $text = $row['text'];
     $imgs = array();
-    // <img> 标签
     if (preg_match_all('/<img[^>]+src=["\']([^"\']+)["\']/', $text, $m)) $imgs = array_merge($imgs, $m[1]);
-    // Markdown 图片语法 ![](url)
     if (preg_match_all('/!\[[^\]]*\]\(([^)]+)\)/', $text, $m)) $imgs = array_merge($imgs, $m[1]);
-    // 裸图片 URL
     if (preg_match_all('/https?:\/\/[^\s"\'<>\)]+\.(?:jpg|jpeg|png|gif|webp|bmp)/i', $text, $m)) $imgs = array_merge($imgs, $m[0]);
-    // 本地上传路径
     if (preg_match_all('/\/usr\/uploads\/[^\s"\'<>\)]+/i', $text, $m)) $imgs = array_merge($imgs, $m[0]);
     $imgs = array_values(array_unique($imgs));
 
@@ -61,21 +57,31 @@ foreach ($rows as $row) {
 
                     <?php if (!empty($albums)): ?>
                         <div class="album-grid">
-                            <?php foreach ($albums as $album): ?>
-                                <a class="album-card" href="<?php echo \Typecho\Router::url('post', array('cid' => $album['cid'], 'slug' => $album['slug']), $this->options->index); ?>">
-                                    <div class="album-cover">
-                                        <?php if ($album['cover']): ?>
-                                            <img src="<?php echo htmlspecialchars($album['cover']); ?>" alt="" loading="lazy">
-                                        <?php else: ?>
-                                            <div class="album-cover-empty"><i class="fa-solid fa-images"></i></div>
-                                        <?php endif; ?>
-                                        <span class="album-count"><i class="fa-solid fa-image"></i> <?php echo $album['count']; ?></span>
-                                    </div>
-                                    <div class="album-info">
-                                        <span class="album-title"><?php echo htmlspecialchars($album['title']); ?></span>
-                                        <span class="album-meta"><?php echo $album['date']; ?> · <?php echo $album['comments']; ?> 评论</span>
-                                    </div>
-                                </a>
+                            <?php
+                            $albumCols = array(array(), array());
+                            foreach ($albums as $i => $album) {
+                                $albumCols[$i % 2][] = $album;
+                            }
+                            foreach ($albumCols as $colAlbums):
+                            ?>
+                                <div class="album-col">
+                                    <?php foreach ($colAlbums as $album): ?>
+                                        <a class="album-card" href="<?php echo \Typecho\Router::url('post', array('cid' => $album['cid'], 'slug' => $album['slug']), $this->options->index); ?>">
+                                            <div class="album-cover">
+                                                <?php if ($album['cover']): ?>
+                                                    <img src="<?php echo htmlspecialchars($album['cover']); ?>" alt="" loading="lazy">
+                                                <?php else: ?>
+                                                    <div class="album-cover-empty"><i class="fa-solid fa-images"></i></div>
+                                                <?php endif; ?>
+                                                <span class="album-count"><i class="fa-solid fa-image"></i> <?php echo $album['count']; ?></span>
+                                            </div>
+                                            <div class="album-info">
+                                                <span class="album-title"><?php echo htmlspecialchars($album['title']); ?></span>
+                                                <span class="album-meta"><?php echo $album['date']; ?> · <?php echo $album['comments']; ?> 评论</span>
+                                            </div>
+                                        </a>
+                                    <?php endforeach; ?>
+                                </div>
                             <?php endforeach; ?>
                         </div>
                     <?php else: ?>

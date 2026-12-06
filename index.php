@@ -39,7 +39,87 @@ $cardStyle = themeOption('cardStyle', 'social');
                 </div>
                 <?php endif; ?>
 
-                
+                <?php if ($this->is('index') && themeOption('enableHero', '1') === '1'):
+                    $heroBg = heroThumb(trim(themeOption('heroImage', '')));
+                    $showWeather = themeOption('enableWeather', '1') === '1';
+                    $showRec = themeOption('enableHeroRec', '1') === '1';
+                    $recPosts = $showRec ? getHeroRandomPosts() : array();
+                    /* 图片来源：后台指定文章内的图片（每次随机打乱） → 图片位图片 → 各文章封面 */
+                    $heroPool = getHeroImagePool(themeOption('heroPoolPostId', ''));
+                    if (empty($heroPool) && $heroBg !== '') $heroPool = array($heroBg);
+                    if (!empty($heroPool) && !empty($recPosts)) {
+                        /* 整个图片池打乱后随机取对应张数（不是取前几张） */
+                        $heroPool = array_values(array_unique($heroPool));
+                        shuffle($heroPool);
+                        $heroPool = array_slice($heroPool, 0, count($recPosts));
+                        $heroPoolN = count($heroPool);
+                        foreach ($recPosts as $hpIdx => $hpRow) {
+                            $recPosts[$hpIdx]['cover'] = $heroPool[$hpIdx % $heroPoolN];
+                        }
+                    }
+                    $recStart = $recPosts ? mt_rand(0, count($recPosts) - 1) : 0;
+                    $recMulti = count($recPosts) > 1;
+                    $firstCover = heroThumb((!empty($recPosts) && $recPosts[$recStart]['cover'] !== '') ? $recPosts[$recStart]['cover'] : $heroBg);
+                    $firstBgStyle = $firstCover !== '' ? 'background-image:url(&quot;' . htmlspecialchars($firstCover) . '&quot;)' : '';
+                ?>
+                <section class="hero hero-standard<?php echo empty($recPosts) ? ' hero-plain' : ''; ?>" id="hero"
+                         data-weather="<?php echo $showWeather ? '1' : '0'; ?>">
+                    <div class="hero-bgs" id="heroBgs">
+                        <div class="hero-bg-layer is-active"<?php if ($firstBgStyle !== ''): ?> style="<?php echo $firstBgStyle; ?>"<?php endif; ?>></div>
+                        <div class="hero-bg-layer"></div>
+                    </div>
+                    <div class="hero-scrim"></div>
+                    <div class="hero-content">
+                        <div class="hero-head">
+                            <?php if ($showWeather): ?>
+                            <div class="hero-weather" id="heroWeather" title="天气数据来自 wttr.in">
+                                <span class="hw-row hw-row-sub">
+                                    <span class="hw-desc">加载中…</span>
+                                    <span class="hw-meta"></span>
+                                </span>
+                                <span class="hw-row hw-row-main">
+                                    <i class="fa-solid fa-cloud hw-icon"></i>
+                                    <span class="hw-city"></span>
+                                    <span class="hw-temp">--°</span>
+                                </span>
+                            </div>
+                            <?php endif; ?>
+                        </div>
+                        <?php if (!empty($recPosts)): ?>
+                        <div class="hero-feature" id="heroFeature" data-start="<?php echo $recStart; ?>" data-fallback="<?php echo htmlspecialchars($heroBg); ?>">
+                            <ul class="hero-feat-track">
+                                <?php foreach ($recPosts as $i => $hp): ?>
+                                <li class="hero-feat<?php echo $i === $recStart ? ' is-active' : ''; ?>" data-bg="<?php echo htmlspecialchars(heroThumb($hp['cover'] !== '' ? $hp['cover'] : $heroBg)); ?>">
+                                    <a href="<?php echo $hp['url']; ?>">
+                                        <span class="hf-title"><?php echo htmlspecialchars($hp['title']); ?></span>
+                                        <span class="hf-meta">
+                                            <span><i class="fa-regular fa-calendar"></i><?php echo $hp['date']; ?></span>
+                                            <span><i class="fa-regular fa-clock"></i>约 <?php echo (int) $hp['read']; ?> 分钟</span>
+                                            <?php if ($hp['cat'] !== ''): ?>
+                                            <span class="hf-cat"><?php echo htmlspecialchars($hp['cat']); ?></span>
+                                            <?php endif; ?>
+                                        </span>
+                                    </a>
+                                </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+                        <div class="hero-foot">
+                            <?php if ($recMulti): ?>
+                            <div class="hero-dots" id="heroDots"></div>
+                            <div class="hero-rec-ctrl">
+                                <button type="button" class="hero-rec-nav" id="heroPrev" aria-label="上一篇"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button type="button" class="hero-rec-nav" id="heroNext" aria-label="下一篇"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                            <?php endif; ?>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                </section>
+                <?php if (!empty($recPosts)): ?>
+                <?php endif; ?>
+                <?php endif; ?>
+
                 <?php if (themeOption('enableSortTabs', '1') === '1'): ?>
                 <div class="content-tabs" id="sortTabs">
                     <span class="content-tab active" data-sort="default">最新发布</span>
@@ -50,7 +130,6 @@ $cardStyle = themeOption('cardStyle', 'social');
 
                 
                 <?php
-                    // ── 置顶文章 ──
                     $stickyCids = array();
                     if ($this->is('index')):
                         $stickyIdsStr = trim(themeOption('stickyPostIds', ''));

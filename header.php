@@ -1,7 +1,4 @@
 <?php
-/**
- * 头部模板
- */
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 ?>
 <!DOCTYPE html>
@@ -9,36 +6,40 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php /* JS 可用标记：卡片淡入动画的初始 opacity:0 只挂在这个 class 下，避免 JS 失效时评论区空白 */ ?>
-<script>document.documentElement.className += ' js';</script>
 <title><?php $this->archiveTitle(' - ', '', ' - '); ?><?php $this->options->title(); ?></title>
 <meta name="description" content="<?php $this->options->description(); ?>">
 <meta name="theme-color" content="<?php echo themeOption('accentColor', '#6366F1'); ?>" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1d27" media="(prefers-color-scheme: dark)">
 
-<?php /* Favicon */ ?>
 <?php $favicon = themeOption('faviconUrl', ''); if ($favicon): ?>
 <link rel="icon" href="<?php echo htmlspecialchars($favicon); ?>" type="image/png">
 <?php endif; ?>
 
-<?php /* RSS Auto-discovery */ ?>
 <link rel="alternate" type="application/rss+xml" title="<?php $this->options->title(); ?> RSS" href="<?php $this->options->feedUrl(); ?>">
 
-<?php /* SEO: OG / Twitter Card / JSON-LD */ ?>
 <?php themeSEO(); ?>
 <?php themeJSONLD(); ?>
 
-<?php /* 资源加载优化 */ ?>
+<link rel="preconnect" href="https://weavatar.com" crossorigin>
 <link rel="dns-prefetch" href="//weavatar.com">
-<link rel="dns-prefetch" href="//s4.zstatic.net">
-<link rel="preconnect" href="https://s4.zstatic.net" crossorigin>
-<link rel="preload" href="<?php $this->options->themeUrl('css/main.css'); ?>" as="style">
-<link rel="preload" href="<?php $this->options->themeUrl('js/main.v2.js'); ?>" as="script">
-<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<link rel="dns-prefetch" href="//cravatar.cn">
+<link rel="dns-prefetch" href="//cdn.bootcdn.net">
+<link rel="preconnect" href="https://cdn.bootcdn.net" crossorigin>
+<?php
+$v = ROBES_ASSET_VER; 
+$tv = $this->options->themeUrl; 
+?>
+<link rel="preload" href="<?php echo $tv . '/css/base.css?v=' . $v; ?>" as="style">
+<link rel="preload" href="<?php echo $tv . '/js/main.v2.js?v=' . $v; ?>" as="script">
+<link rel="stylesheet" href="<?php echo $tv . '/css/fa.css?v=' . $v; ?>" media="print" onload="this.media='all'">
 <?php if ($this->is('post') || $this->is('page')): ?>
-<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="print" onload="this.media='all'">
 <?php endif; ?>
-<link rel="stylesheet" href="<?php $this->options->themeUrl('css/main.css'); ?>">
+<link rel="stylesheet" href="<?php echo $tv . '/css/base.css?v=' . $v; ?>">
+<link rel="stylesheet" href="<?php echo $tv . '/css/home.css?v=' . $v; ?>">
+<link rel="stylesheet" href="<?php echo $tv . '/css/components.css?v=' . $v; ?>">
+<link rel="stylesheet" href="<?php echo $tv . '/css/article.css?v=' . $v; ?>">
+<link rel="stylesheet" href="<?php echo $tv . '/css/pages.css?v=' . $v; ?>">
 <?php themeCSSVars(); ?>
 <?php $this->header('atom=&rss2=&commentReply=&pingback=&xmlrpc='); ?>
 </head>
@@ -59,10 +60,9 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
         <?php else: ?>
           <div class="brand-icon"><?php echo mb_substr($this->options->title, 0, 1); ?></div>
         <?php endif; ?>
-        <?php if (!themeOption('logoOnly', '1')): ?>
-          <span class="brand-name"><?php echo themeOption('blogName', $this->options->title); ?></span>
-        <?php endif; ?>
+        <span class="brand-name"><?php echo themeOption('blogName', $this->options->title); ?></span>
       </div>
+      <button class="topbar-btn info-btn" id="siteInfoBtn" title="站点信息"><i class="fa-solid fa-circle-info"></i></button>
       <div class="topbar-center">
         <i class="fa-solid fa-magnifying-glass"></i>
         <form action="<?php $this->options->siteUrl(); ?>" method="get" style="display:contents;">
@@ -74,9 +74,14 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
         <?php else: ?>
           <div class="m-brand-icon"><?php echo mb_substr($this->options->title, 0, 1); ?></div>
         <?php endif; ?>
-        <?php if (!themeOption('logoOnly', '1')): ?>
-          <span class="m-brand-name"><?php echo themeOption('blogName', $this->options->title); ?></span>
+        <span class="m-brand-name"><?php echo themeOption('blogName', $this->options->title); ?></span>
+      </div>
+      <div class="site-info-pop" id="siteInfoPop">
+        <span><?php echo themeOption('footerText', '© 2026 ' . $this->options->title); ?></span>
+        <?php $icp = themeOption('icpText', ''); if ($icp): ?>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer"><?php echo htmlspecialchars($icp); ?></a>
         <?php endif; ?>
+        <span>Theme <a href="https://robes.xin/" target="_blank" rel="noopener noreferrer">Robes</a></span>
       </div>
       <div class="topbar-spacer"></div>
       <div class="topbar-actions">

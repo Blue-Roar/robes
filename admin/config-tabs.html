@@ -342,10 +342,10 @@
 <script>
 function initRobesConfig() {
     var groups = {
-        basic: ["blogName", "logoImage", "logoOnly", "faviconUrl", "siteStartDate", "footerText", "icpText", "ogImage", "postAvatar"],
-        style: ["cardStyle", "darkMode", "accentColor", "bgColor", "orbColor", "orbSize", "bgSvgLight", "bgImage", "bgImageDark", "glassBlur", "glassOpacity", "borderRadius"],
+        basic: ["blogName", "logoImage", "faviconUrl", "siteStartDate", "footerText", "icpText", "ogImage", "postAvatar"],
+        style: ["cardStyle", "darkMode", "accentColor", "bgColor", "orbColor", "orbSize", "bgSvgLight", "glassBlur", "glassOpacity", "borderRadius", "enableFont"],
         layout: ["topbarHeight", "sidebarWidth", "showSidebarCategories", "showSidebarTags", "enablePostNav"],
-        feature: ["enablePJAX", "enableLightbox", "enableTOC", "enableHitokoto", "enableSortTabs", "showImageCount", "galleryCategoryId", "stickyPostIds", "showLinksCategory", "enableLinkCheck"],
+        feature: ["enablePJAX", "enableLightbox", "enableTOC", "enableHitokoto", "enableHero", "heroImage", "enableWeather", "enableHeroRec", "enableSortTabs", "showImageCount", "galleryCategoryId", "stickyPostIds", "showLinksCategory", "enableLinkCheck"],
         social: ["socialGithub", "socialBilibili", "socialTwitter", "socialTelegram", "socialWeibo", "socialWechat", "socialEmail", "socialRss"],
         custom: ["customCSS", "customJS"]
     };
@@ -353,7 +353,6 @@ function initRobesConfig() {
     var optionLabels = {
         blogName: "博客名称",
         logoImage: "Logo图片",
-        logoOnly: "仅显示Logo",
         footerText: "底部版权",
         icpText: "备案信息",
         faviconUrl: "Favicon",
@@ -366,6 +365,7 @@ function initRobesConfig() {
         sidebarWidth: "侧边栏宽度",
         cardStyle: "卡片风格",
         borderRadius: "圆角大小",
+        enableFont: "自定义字体",
         topbarHeight: "顶栏高度",
         enablePJAX: "PJAX无刷新",
         enableLightbox: "图片灯箱",
@@ -373,6 +373,10 @@ function initRobesConfig() {
         galleryCategoryId: "相册分类ID",
         stickyPostIds: "置顶文章ID",
         enableHitokoto: "首页一言",
+        enableHero: "首页图片位",
+        heroImage: "图片位图片",
+        enableWeather: "图片位天气",
+        enableHeroRec: "图片位推荐",
         enableSortTabs: "排序切换",
         enableTOC: "文章目录",
         darkMode: "深色模式",
@@ -391,8 +395,6 @@ function initRobesConfig() {
         customCSS: "自定义CSS",
         customJS: "自定义JS",
         bgSvgLight: "背景SVG",
-        bgImage: "背景图片",
-        bgImageDark: "暗色背景图片",
         orbColor: "光晕颜色",
         orbSize: "光晕大小",
         showLinksCategory: "友链分类",
@@ -402,7 +404,6 @@ function initRobesConfig() {
     var optionDescs = {
         blogName: "显示在顶栏左侧",
         logoImage: "填写图片URL，留空显示首字",
-        logoOnly: "开启后顶栏左侧仅显示Logo图片，不显示博客名称",
         footerText: "网站底部版权信息",
         icpText: "如：粤ICP备12345678号",
         faviconUrl: "填写图标URL，留空使用默认",
@@ -415,6 +416,7 @@ function initRobesConfig() {
         sidebarWidth: "侧边栏的宽度，单位px",
         cardStyle: "文章卡片的显示风格",
         borderRadius: "small=小圆角, medium=中圆角, large=大圆角",
+        enableFont: "开启后使用主题内置 ZQL 字体，关闭回退系统字体",
         topbarHeight: "compact=紧凑, standard=标准, loose=宽松",
         enablePJAX: "启用PJAX无刷新页面切换",
         enableLightbox: "点击图片时显示灯箱效果",
@@ -422,6 +424,10 @@ function initRobesConfig() {
         galleryCategoryId: "相册页面使用的分类ID",
         stickyPostIds: "置顶文章ID，多个用逗号分隔",
         enableHitokoto: "在首页显示一言语录",
+        enableHero: "在首页一言上方显示一张大图",
+        heroImage: "填写一张自定义图片的URL，留空则只显示主题强调色渐变",
+        enableWeather: "在图片位上显示实时天气（数据来自 wttr.in，位置固定为广东省惠州市惠东县）",
+        enableHeroRec: "在图片位上轮播推荐全站随机文章（不限条数，全部文章参与轮播）",
         enableSortTabs: "在首页显示排序切换按钮",
         enableTOC: "在文章页面显示目录导航",
         darkMode: "auto=跟随系统偏好, light=默认浅色, dark=默认深色, switch=允许用户手动切换",
@@ -440,8 +446,6 @@ function initRobesConfig() {
         customCSS: "自定义CSS样式代码",
         customJS: "自定义JavaScript代码",
         bgSvgLight: "粘贴SVG代码或CSS渐变，留空使用默认云朵背景",
-        bgImage: "填写背景图片URL，填写后会覆盖SVG背景",
-        bgImageDark: "暗色模式下的背景图片URL，留空使用浅色背景图片",
         orbColor: "如 #8B9CF7，三个光晕统一颜色，留空使用默认",
         orbSize: "单位px，默认400，建议200-600",
         showLinksCategory: "是否在友链页面显示分类筛选标签",
@@ -584,7 +588,7 @@ function initRobesConfig() {
                 sliderRow.appendChild(valueSpan);
                 contentDiv.appendChild(sliderRow);
 
-            } else if (fieldName === "enablePJAX" || fieldName === "enableLightbox" || fieldName === "enableHitokoto" || fieldName === "enableSortTabs" || fieldName === "enableTOC" || fieldName === "showSidebarCategories" || fieldName === "showSidebarTags" || fieldName === "enablePostNav" || fieldName === "showLinksCategory" || fieldName === "enableLinkCheck") {
+            } else if (fieldName === "enablePJAX" || fieldName === "enableLightbox" || fieldName === "enableHitokoto" || fieldName === "enableHero" || fieldName === "enableWeather" || fieldName === "enableHeroRec" || fieldName === "enableSortTabs" || fieldName === "enableTOC" || fieldName === "enableFont" || fieldName === "showSidebarCategories" || fieldName === "showSidebarTags" || fieldName === "enablePostNav" || fieldName === "showLinksCategory" || fieldName === "enableLinkCheck") {
                 var toggleRow = document.createElement("div");
                 toggleRow.style.display = "flex";
                 toggleRow.style.alignItems = "center";
@@ -669,7 +673,6 @@ function initRobesConfig() {
         form.submit();
     });
 
-    /* ── 备份导出 ── */
     document.getElementById("robes-export").addEventListener("click", function() {
         var data = {};
         var inputs = form.querySelectorAll("input[name], select[name], textarea[name]");
@@ -691,7 +694,6 @@ function initRobesConfig() {
         URL.revokeObjectURL(url);
     });
 
-    /* ── 备份恢复 ── */
     var importBtn = document.getElementById("robes-import");
     var importFile = document.getElementById("robes-import-file");
 
@@ -722,7 +724,6 @@ function initRobesConfig() {
                     count++;
                 }
                 alert("已恢复 " + count + " 项设置，请点击「保存设置」使其生效");
-                /* 触发 UI 刷新（颜色选择器、滑块等同步） */
                 form.querySelectorAll("input[type=color]").forEach(function(p) {
                     var hex = p.parentNode.querySelector(".robes-color-hex");
                     if (hex) { hex.value = p.value; hex.dispatchEvent(new Event("input")); }

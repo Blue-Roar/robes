@@ -63,7 +63,6 @@ $this->need('header.php');
                         <div class="article-content"><?php $this->content(); ?></div>
                     <?php endif; ?>
 
-                    <!-- 年份筛选标签 -->
                     <div class="links-category-tabs" id="linksCategoryTabs">
                         <?php foreach ($years as $y => $cnt): ?>
                             <button class="links-cat-tab<?php echo $y === max(array_keys($years)) ? ' active' : ''; ?>" data-category="<?php echo $y; ?>">
@@ -73,7 +72,6 @@ $this->need('header.php');
                         <?php endforeach; ?>
                     </div>
 
-                    <!-- 文章列表 -->
                     <div class="pg-arch-list" id="archList">
                         <?php foreach ($grouped as $y => $posts): ?>
                             <div class="links-category-group" data-category="<?php echo $y; ?>"<?php echo $y !== max(array_keys($grouped)) ? ' style="display:none"' : ''; ?>>

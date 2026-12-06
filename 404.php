@@ -1,7 +1,4 @@
 <?php
-/**
- * 404模板
- */
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 $this->need('header.php');
 $randomPosts = getRandomPosts(4);
