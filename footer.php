@@ -85,6 +85,21 @@ $tabOverflow = array_slice($tabItems, 3);
 <?php endif; ?>
 
 <script>
+<?php
+/* mermaidTheme：安全取出 MarkdownParse 的主题设置。
+   插件未安装时 plugin() 返回 null，直接 ->mermaid_theme 在 PHP 8 会报 Warning 并污染输出，
+   因此先判空再取值，并做 JS 转义。 */
+$__mpTheme = null;
+try {
+    $__mp = $this->options->plugin('MarkdownParse');
+    if (is_object($__mp) && isset($__mp->mermaid_theme)) {
+        $__mpTheme = (string) $__mp->mermaid_theme;
+    }
+} catch (Exception $e) {
+    $__mpTheme = null;
+}
+if ($__mpTheme === null || $__mpTheme === '') $__mpTheme = 'default';
+?>
 var ROBES = {
     enableLightbox: <?php echo themeOption("enableLightbox", "1") === "1" ? "true" : "false"; ?>,
     enablePJAX: <?php echo themeOption("enablePJAX", "1") === "1" ? "true" : "false"; ?>,
@@ -92,7 +107,7 @@ var ROBES = {
     darkMode: '<?php echo themeOption("darkMode", "auto"); ?>',
     homeUrl: '<?php $this->options->siteUrl(); ?>',
     themeUrl: '<?php $this->options->themeUrl(); ?>',
-    mermaidTheme: '<?php echo $this->options->plugin('MarkdownParse')->mermaid_theme ?: "default"; ?>'
+    mermaidTheme: <?php echo json_encode($__mpTheme, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>
 };
 </script>
 <?php $v = ROBES_ASSET_VER; ?>

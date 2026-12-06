@@ -1477,6 +1477,44 @@ html.dark .cmt-emoji-panel { box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
 .article-content > img, .article-content p img { max-height: none; object-fit: contain; }
 .article-content h2[id], .article-content h3[id] { scroll-margin-top: 20px; }
 .standalone-page .article-content img { max-width: 100%; height: auto; }
+
+/* ═══ Mermaid 图表 ═══ */
+.article-content .mermaid {
+  margin: 18px 0;
+  padding: 14px;
+  text-align: center;
+  overflow-x: auto;
+  background: var(--accent-soft);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+}
+.article-content .mermaid svg {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+}
+/* 渲染失败降级：显示提示与原始源码，避免用户以为内容丢失 */
+.article-content .mermaid-fallback {
+  text-align: left;
+  background: rgba(239,68,68,0.06);
+  border-color: rgba(239,68,68,0.3);
+}
+.article-content .mermaid-fallback-tip {
+  font-size: 12px;
+  font-weight: 600;
+  color: #b91c1c;
+  margin-bottom: 8px;
+}
+html.dark .article-content .mermaid-fallback { background: rgba(239,68,68,0.1); }
+html.dark .article-content .mermaid-fallback-tip { color: #fca5a5; }
+.article-content .mermaid-fallback pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
 @media (max-width: 480px) {
   .cmt-textarea-wrap textarea { min-height: 70px; font-size: 16px; padding: 10px 12px; }
   .cmt-hint { display: none; }
