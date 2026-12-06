@@ -3,7 +3,7 @@
  * 平凡的日子也是限量版。
  * @package Robes
  * @author Robes
- * @version 1.4.2
+ * @version 1.4.3
  * @link https://robes.xin/
  */
 if (!defined('__TYPECHO_ROOT_DIR__')) exit;

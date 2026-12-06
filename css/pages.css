@@ -653,8 +653,13 @@ html.dark .article-content pre code.hljs {
 .article-content pre { margin: 22px 0; border-radius: 14px; }
 .article-content pre::before {
     height: 26px;
-    background-size: 10px 10px;
-    background-position: 14px center, 28px center, 42px center;
+}
+/* 装饰条压缩到 26px 后，信号灯圆点需垂直居中并等比例缩小 */
+.article-content pre::after {
+    top: 8px;
+    left: 14px;
+    width: 10px; height: 10px;
+    box-shadow: 14px 0 0 #eab308, 28px 0 0 #22c55e;
 }
 .article-content pre code,
 .article-content pre code.hljs {
